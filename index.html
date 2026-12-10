@@ -1968,7 +1968,7 @@ $("backgroundInput").addEventListener("change",async e=>{const file=e.target.fil
 $("removeBackgroundBtn").addEventListener("click",()=>{fiffySettings.wallpaper="";persistFiffySettings();applyFiffySettings();notify("Background kembali ke default.")});
 readFiffySettings();applyFiffySettings();
 // Beat envelope reads the existing equalizer analyser; no second audio graph is created.
-let fiffyPreviousBass=0,fiffyBassFloor=0,fiffyBeatStrength=0;
+let fiffyPreviousBass=0,fiffyPreviousMid=0,fiffyPreviousHigh=0,fiffyBassFloor=0,fiffyBeatStrength=0;
 const fiffyOriginalEqDraw=drawHeroEqualizer;
 let fiffyBeatLastHit=0;
 drawHeroEqualizer=function(){
@@ -1982,22 +1982,29 @@ drawHeroEqualizer=function(){
       }
       return sum/Math.max(1,n);
     };
-    // Deteksi onset adaptif: fokus pada hentakan bass, vokal hanya membantu
-    // saat ada energi bass yang nyata agar tidak memicu gerakan secara acak.
-    const subBass=bandLevel(38,125);
-    const lowMid=bandLevel(130,260);
-    const vocalBand=bandLevel(700,1800);
+    // Vocal rejection: never trigger from the speech/vocal body or midrange alone.
+    // Primary trigger is a sharp sub-bass kick. High percussion transients are
+    // accepted only when accompanied by a simultaneous low-band instrumental hit.
+    const subBass=bandLevel(38,115);
+    const lowMid=bandLevel(115,230);
+    const percussionHigh=bandLevel(3200,9000);
     const rise=subBass-fiffyPreviousBass;
+    const highRise=percussionHigh-fiffyPreviousHigh;
     fiffyPreviousBass=subBass;
+    fiffyPreviousMid=lowMid;
+    fiffyPreviousHigh=percussionHigh;
     const now=performance.now();
     if(!fiffyBassFloor) fiffyBassFloor=subBass;
-    fiffyBassFloor=fiffyBassFloor*.965+subBass*.035;
-    const sensitivity=fiffySettings.beatIntensity==="low"?2.9:fiffySettings.beatIntensity==="high"?1.45:2.1;
-    const cooldown=fiffySettings.beatIntensity==="low"?270:fiffySettings.beatIntensity==="high"?165:215;
-    const bassGate=Math.max(25,fiffyBassFloor+7);
-    const kickHit=subBass>bassGate && rise>sensitivity && subBass>lowMid*.82;
-    const vocalAssist=subBass>Math.max(32,fiffyBassFloor+10) && vocalBand>105 && rise>sensitivity*.72;
-    if((kickHit||vocalAssist)&&now-fiffyBeatLastHit>cooldown){
+    fiffyBassFloor=fiffyBassFloor*.975+subBass*.025;
+    const level=fiffySettings.beatIntensity||"medium";
+    const sensitivity=level==="low"?5.2:level==="high"?1.9:3.3;
+    const cooldown=level==="low"?340:level==="high"?145:230;
+    const bassGate=Math.max(30,fiffyBassFloor+10);
+    const kickHit=subBass>bassGate && rise>sensitivity && subBass>lowMid*.95;
+    // Cymbal/snare-like attack is ignored unless a kick/bass transient occurs too.
+    const percussionHit=percussionHigh>42 && highRise>(level==="low"?12:level==="high"?5:8) && rise>(level==="low"?4.8:level==="high"?1.4:2.8);
+    const instrumentHit=kickHit||percussionHit;
+    if(instrumentHit&&now-fiffyBeatLastHit>cooldown){
       fiffyBeatLastHit=now;
       document.querySelectorAll(".glass,.nav,.quick-card,.track,.chip,.player").forEach(el=>{
         el.classList.remove("fiffy-beat-hit");
@@ -2008,7 +2015,7 @@ drawHeroEqualizer=function(){
     fiffyBeatStrength*=.78;
     document.body.classList.remove("beat-pulse");
     document.body.style.removeProperty("--beat-strength");
-  }else{fiffyPreviousBass=0;fiffyBassFloor=0;fiffyBeatStrength=0;document.body.classList.remove("beat-pulse");document.body.style.removeProperty("--beat-strength")}
+  }else{fiffyPreviousBass=0;fiffyPreviousMid=0;fiffyPreviousHigh=0;fiffyBassFloor=0;fiffyBeatStrength=0;document.body.classList.remove("beat-pulse");document.body.style.removeProperty("--beat-strength")}
   fiffyOriginalEqDraw();
 };
 
@@ -2856,3 +2863,69 @@ body.quality-extreme .nav,body.quality-extreme .nav *{touch-action:manipulation!
 @media(prefers-reduced-motion:reduce){body.quality-extreme .glass::before,body.quality-extreme .nav::before,body.quality-extreme .quick-card::before,body.quality-extreme .track::before,body.quality-extreme .chip::before,body.quality-extreme .player::before{animation:none!important}}
 </style>
 
+
+<style id="fiffy-beta-2-22-player-compact-size">
+/* Match the compact mini-player proportions used by FIFFY v1.3.5. */
+body.quality-extreme .player{
+  position:fixed!important; z-index:10020!important;
+  left:50%; right:auto; top:auto; bottom:10px;
+  transform:translateX(-50%);
+  width:min(430px,calc(100% - 32px))!important;
+  max-width:calc(100vw - 32px)!important;
+  box-sizing:border-box!important;
+  visibility:visible!important; opacity:1!important;
+}
+@media(max-width:560px){
+  body.quality-extreme .player{
+    left:50%; right:auto; bottom:10px;
+    width:calc(100% - 32px)!important;
+    max-width:calc(100vw - 32px)!important;
+    transform:translateX(-50%);
+  }
+}
+body.quality-extreme .player.liquid-dragging{z-index:10030!important}
+</style>
+
+<style id="fiffy-beta-2-24-beat-intensity-separation">
+/* Clearly separated physical response levels; no glow/brightness pulse. */
+body.quality-extreme.beat-glass-on .fiffy-beat-hit{
+  animation:fiffyLiquidBeatHit .42s cubic-bezier(.18,.78,.22,1)!important;
+}
+body.quality-extreme.beat-glass-on[data-beat-intensity="low"] .fiffy-beat-hit{
+  --beat-y:-.18px;--beat-return:.07px;--beat-sx:1.001;--beat-sy:.9997;--beat-rx:1;--beat-ry:1.0003;
+}
+body.quality-extreme.beat-glass-on[data-beat-intensity="medium"] .fiffy-beat-hit{
+  --beat-y:-1.05px;--beat-return:.42px;--beat-sx:1.006;--beat-sy:.995;--beat-rx:.998;--beat-ry:1.003;
+}
+body.quality-extreme.beat-glass-on[data-beat-intensity="high"] .fiffy-beat-hit{
+  --beat-y:-2.35px;--beat-return:.9px;--beat-sx:1.014;--beat-sy:.987;--beat-rx:.994;--beat-ry:1.008;
+}
+</style>
+
+
+<style id="fiffy-beta-2-25-soft-balanced-beat-motion">
+/* Beta 2.25: separate motion curves. The previous shared keyframes ignored
+   the per-level CSS variables, making LOW/MEDIUM/HIGH look identical. */
+@keyframes fiffyBeatLow {
+  0% { translate:0 0; scale:1 1; }
+  32% { translate:0 -.42px; scale:1.0015 .9995; }
+  64% { translate:0 .16px; scale:.9997 1.0003; }
+  100% { translate:0 0; scale:1 1; }
+}
+@keyframes fiffyBeatMedium {
+  0% { translate:0 0; scale:1 1; }
+  28% { translate:0 -.95px; scale:1.0045 .997; }
+  58% { translate:0 .36px; scale:.9985 1.002; }
+  100% { translate:0 0; scale:1 1; }
+}
+body.quality-extreme.beat-glass-on[data-beat-intensity="low"] .fiffy-beat-hit {
+  animation:fiffyBeatLow .58s cubic-bezier(.20,.68,.28,1) both!important;
+}
+body.quality-extreme.beat-glass-on[data-beat-intensity="medium"] .fiffy-beat-hit {
+  animation:fiffyBeatMedium .46s cubic-bezier(.18,.74,.24,1) both!important;
+}
+/* HIGH intentionally retains the stronger response from the prior build. */
+body.quality-extreme.beat-glass-on[data-beat-intensity="high"] .fiffy-beat-hit {
+  animation:fiffyLiquidBeatHit .42s cubic-bezier(.18,.78,.22,1)!important;
+}
+</style>

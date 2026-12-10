@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090b16">
-<meta name="application-name" content="FIFFY v1.4.0.2">
+<meta name="application-name" content="FIFFY v1.4.0.3">
 <title>FIFFY — Nikmati musikmu</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
@@ -1338,7 +1338,7 @@ body:not(.quality-low) .nav.fiffy-nav-dragging{touch-action:none!important;curso
 <button class="nav" id="settingsNav" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.82.5l-.06.06h-3.4l-.03-.08a1.7 1.7 0 0 0-1.38-1.16 1.7 1.7 0 0 0-1.5.55l-.06.06-2.94-1.7.02-.08a1.7 1.7 0 0 0-.5-1.82l-.06-.06v-3.4l.08-.03a1.7 1.7 0 0 0 1.16-1.38 1.7 1.7 0 0 0-.55-1.5l-.06-.06 1.7-2.94.08.02a1.7 1.7 0 0 0 1.82-.5l.06-.06h3.4l.03.08a1.7 1.7 0 0 0 1.38 1.16 1.7 1.7 0 0 0 1.5-.55l.06-.06 2.94 1.7-.02.08a1.7 1.7 0 0 0 .5 1.82l.06.06z"/></svg><span>Pengaturan</span></button>
 </nav>
 <div class="nav-label">KOLEKSI</div><nav><button class="nav" id="addCategoryNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg><span>Buat Playlist</span></button></nav>
-<div id="categoryNav"></div><div class="side-spacer"></div><div class="creator"><strong>Created by Rafif</strong><br><span class="version">FIFFY v1.4.0.2</span></div>
+<div id="categoryNav"></div><div class="side-spacer"></div><div class="creator"><strong>Created by Rafif</strong><br><span class="version">FIFFY v1.4.0.3</span></div>
 </aside>
 <main class="main">
 <div class="topbar"><div class="greeting"><strong>Ruang musikmu</strong><br>Semua yang ingin kamu dengarkan.</div><div class="top-actions">
@@ -1566,7 +1566,7 @@ async function prepareEqualizerSource(url){
   try{
     const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!eqContext)eqContext=new AudioCtx();
     eqAudio=new Audio();eqAudio.preload="auto";eqAudio.muted=false;eqAudio.volume=1;eqAudio.playsInline=true;eqAudio.src=url;
-    eqAnalyser=eqContext.createAnalyser();eqAnalyser.fftSize=2048;eqAnalyser.smoothingTimeConstant=.72;
+    eqAnalyser=eqContext.createAnalyser();eqAnalyser.fftSize=2048;eqAnalyser.smoothingTimeConstant=.48;
     // Keep the analyser in the active graph, then silence only its output.
     // A muted companion element can feed zeroes to the analyser on Safari.
     eqGain=eqContext.createGain();eqGain.gain.value=0;
@@ -1787,7 +1787,7 @@ async function addToCategory(id){const t=tracks.find(x=>x.id===id);if(!t)return;
 async function removeFromPlaylist(id){const t=tracks.find(x=>x.id===id),c=categories.find(x=>x.id===activeCategory);if(!t||!c)return;t.categories=(t.categories||[]).filter(x=>x!==c.id);await save("tracks",t);render();notify('“'+t.name+'” dihapus dari playlist '+c.name+'.')}
 function moveToPlaylist(id){const t=tracks.find(x=>x.id===id),from=categories.find(x=>x.id===activeCategory);if(!t||!from)return;const destinations=categories.filter(c=>c.id!==from.id);if(!destinations.length){notify("Belum ada playlist lain untuk tujuan pemindahan.");return}const options=destinations.map((c,i)=>`<button class="playlist-option" style="animation-delay:${i*45}ms" data-move-to="${escapeHTML(c.id)}"><span class="playlist-folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h7l2 2h9v11H3z"/></svg></span><span class="playlist-option-copy"><strong>${escapeHTML(c.name)}</strong><small>${(t.categories||[]).includes(c.id)?"Lagu sudah ada di playlist ini":"Pindahkan lagu ke sini"}</small></span><span class="playlist-arrow">›</span></button>`).join("");openPlaylistDialog("Pindahkan lagu","Pilih playlist tujuan untuk “"+t.name+"”. Lagu akan keluar dari playlist "+from.name+".",`<div class="playlist-options">${options}</div>`);$("playlistDialogBody").querySelectorAll("[data-move-to]").forEach(btn=>btn.addEventListener("click",async()=>{const dest=categories.find(c=>c.id===btn.dataset.moveTo);if(!dest)return;t.categories=t.categories||[];if(t.categories.includes(dest.id)){closePlaylistDialog();notify("Lagu sudah ada di playlist "+dest.name+".");return}t.categories=t.categories.filter(x=>x!==from.id);t.categories.push(dest.id);await save("tracks",t);activeCategory=dest.id;currentView="all";closePlaylistDialog();render();notify("Lagu dipindahkan ke playlist "+dest.name+".")}))}
 function openCreatePlaylist(){openPlaylistDialog("Buat playlist baru","Beri nama untuk koleksi musik barumu.",`<form id="createPlaylistForm"><input class="playlist-name-input" id="newPlaylistName" maxlength="45" placeholder="Contoh: Chill, Favorit, Road Trip" autocomplete="off" required><div class="playlist-dialog-actions"><button class="playlist-action" type="button" id="cancelPlaylistCreate">Batal</button><button class="playlist-action primary-action" type="submit">＋ Buat Playlist</button></div></form>`);const input=$("newPlaylistName");$("cancelPlaylistCreate").onclick=closePlaylistDialog;$("createPlaylistForm").addEventListener("submit",async e=>{e.preventDefault();const name=input.value.trim();if(!name){input.focus();return}if(categories.some(c=>c.name.toLowerCase()===name.toLowerCase())){notify("Nama playlist itu sudah dipakai.");input.focus();return}const c={id:uid(),name};await save("categories",c);categories.push(c);activeCategory=c.id;currentView="all";closePlaylistDialog();render();notify("Playlist berhasil dibuat.")});setTimeout(()=>input.focus(),100)}
-function openUpdateInfo(){openPlaylistDialog("Yang baru di FIFFY v1.4.0.2","Pembaruan terbaru pada tampilan, kontrol player, dan respons visual musik.",`<div class="update-version">✦ FIFFY VERSION 1.4.0.2</div><p class="update-intro">FIFFY v1.4.0.2 berfokus pada penyempurnaan tampilan Liquid Glass, kontrol pemutar yang lebih fleksibel, serta respons visual musik yang lebih teratur.</p><div class="update-list"><article class="update-item"><div class="update-icon">✧</div><div><strong>Liquid Glass Interface</strong><p>Penyempurnaan material Liquid Glass dengan efek optik pada mode Extreme, pantulan dan pembiasan visual, serta transisi antarelemen yang lebih menyatu.</p></div></article><article class="update-item"><div class="update-icon">◈</div><div><strong>Graphics Quality</strong><p>Pengaturan kualitas Low, Medium, High, dan Extreme dengan karakter tampilan yang berbeda pada setiap tingkat.</p></div></article><article class="update-item"><div class="update-icon">▣</div><div><strong>Compact & Draggable Player</strong><p>Bar pemutar dibuat lebih ringkas agar tidak memenuhi layar dan dapat dipindahkan dengan lebih leluasa.</p></div></article><article class="update-item"><div class="update-icon">〰</div><div><strong>Beat Response Improvements</strong><p>Deteksi hentakan musik dan respons visual disempurnakan. Intensitas Low, Medium, dan High kini memiliki gerakan yang lebih terpisah, dengan respons Low yang lebih lembut.</p></div></article><article class="update-item"><div class="update-icon">⚙</div><div><strong>Interface & Interaction Fixes</strong><p>Penyempurnaan posisi bar player, navigasi yang tetap stabil saat disentuh, serta perbaikan tampilan dan interaksi antarmuka.</p></div></article></div>`)}
+function openUpdateInfo(){openPlaylistDialog("Yang baru di FIFFY v1.4.0.3","Penyempurnaan terbaru pada deteksi ketukan dan respons visual musik.",`<div class="update-version">✦ FIFFY VERSION 1.4.0.3</div><p class="update-intro">FIFFY v1.4.0.3 berfokus pada peningkatan kepekaan deteksi drum dan perkusi agar respons visual lebih konsisten pada berbagai karakter musik.</p><div class="update-list"><article class="update-item"><div class="update-icon">〰</div><div><strong>Percussion Detection Improvements</strong><p>Deteksi ketukan diperluas agar lebih peka terhadap hentakan drum, tabla, dhol, dan perkusi dengan karakter frekuensi yang beragam.</p></div></article><article class="update-item"><div class="update-icon">◉</div><div><strong>More Consistent Beat Response</strong><p>Respons visual dibuat lebih sigap dan konsisten, sehingga ketukan yang jelas tidak mudah terlewat.</p></div></article></div>`)}
 function createCategory(){openCreatePlaylist()}
 async function deleteCategory(id){const c=categories.find(x=>x.id===id);if(!c)return;openPlaylistDialog("Hapus playlist?","Apakah Anda yakin ingin menghapus playlist “"+c.name+"”? Lagu di dalamnya tidak akan ikut terhapus.",`<div class="playlist-dialog-actions"><button class="playlist-action" type="button" id="cancelPlaylistDelete">Enggak</button><button class="playlist-action danger-action" type="button" id="confirmPlaylistDelete">Iya, hapus</button></div>`);$("cancelPlaylistDelete").onclick=closePlaylistDialog;$("confirmPlaylistDelete").onclick=async()=>{const stillExists=categories.find(x=>x.id===id);if(!stillExists){closePlaylistDialog();return}await remove("categories",id);categories=categories.filter(x=>x.id!==id);for(const t of tracks){t.categories=(t.categories||[]).filter(x=>x!==id);await save("tracks",t)}if(activeCategory===id)activeCategory=null;closePlaylistDialog();render();notify("Playlist berhasil dihapus.")}}
 $("addCategoryNav").onclick=createCategory;
@@ -1795,7 +1795,7 @@ $("updateInfoNav").onclick=openUpdateInfo;
 document.addEventListener("click",e=>{if(e.target.closest("#settingsNav")){e.preventDefault();openSettings();return}const more=e.target.closest("[data-more]");if(more){const id=more.dataset.more;const menu=document.querySelector(`[data-menu="${CSS.escape(id)}"]`);const willOpen=menu&&!menu.classList.contains("open");document.querySelectorAll(".track-menu.open").forEach(m=>m.classList.remove("open"));document.querySelectorAll(".track.menu-active").forEach(row=>row.classList.remove("menu-active"));if(willOpen){menu.classList.add("open");more.closest(".track")?.classList.add("menu-active")}return}const action=e.target.closest("[data-action]");if(action){const id=action.dataset.id,act=action.dataset.action;document.querySelectorAll(".track-menu.open").forEach(m=>m.classList.remove("open"));if(act==="favorite")toggleFavorite(id);if(act==="playlist")addToCategory(id);if(act==="move-playlist")moveToPlaylist(id);if(act==="remove-playlist")removeFromPlaylist(id);if(act==="delete-track")deleteTrack(id);return}const delPlaylist=e.target.closest("[data-delete-playlist]");if(delPlaylist){deleteCategory(delPlaylist.dataset.deletePlaylist);return}if(!e.target.closest(".track-menu-wrap")){document.querySelectorAll(".track-menu.open").forEach(m=>m.classList.remove("open"));document.querySelectorAll(".track.menu-active").forEach(row=>row.classList.remove("menu-active"))}const view=e.target.closest("[data-view]");if(view){currentView=view.dataset.view;activeCategory=null;render()}const cat=e.target.closest("[data-category]");if(cat){activeCategory=cat.dataset.category;currentView="all";render()}const chip=e.target.closest("[data-chip]");if(chip){activeCategory=chip.dataset.chip||null;currentView="all";render()}const play=e.target.closest("[data-play]");if(play){const id=play.dataset.play;if(currentId===id&&!audio.paused)audio.pause();else playTrack(id)}const fav=e.target.closest("[data-fav]");if(fav)toggleFavorite(fav.dataset.fav);const add=e.target.closest("[data-addcat]");if(add)addToCategory(add.dataset.addcat);});
 $("search").addEventListener("input",renderTracks);
 $("categoryNav").addEventListener("contextmenu",e=>{const b=e.target.closest("[data-category]");if(!b)return;e.preventDefault();deleteCategory(b.dataset.category)});
-async function backup(){notify("Menyiapkan backup...");const data={app:"FIFFY",version:"1.4.0.2",created:new Date().toISOString(),categories,tracks:tracks.map(t=>({id:t.id,name:t.name,fileName:t.fileName,size:t.size,favorite:t.favorite,categories:t.categories,added:t.added,artist:t.artist||"",album:t.album||"",duration:t.duration||null,lyrics:t.lyrics||"",lyricsType:t.lyricsType||"",lyricsProvider:t.lyricsProvider||"",lyricsStatus:t.lyricsStatus||"",coverMime:t.coverBlob?.type||"",coverData:null,audioData:null}))};for(let i=0;i<tracks.length;i++){data.tracks[i].audioData=await blobToBase64(tracks[i].blob);data.tracks[i].mime=tracks[i].blob.type;if(tracks[i].coverBlob)data.tracks[i].coverData=await blobToBase64(tracks[i].coverBlob)}const blob=new Blob([JSON.stringify(data)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="FIFFY-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify("Backup berhasil dibuat.")}
+async function backup(){notify("Menyiapkan backup...");const data={app:"FIFFY",version:"1.4.0.3",created:new Date().toISOString(),categories,tracks:tracks.map(t=>({id:t.id,name:t.name,fileName:t.fileName,size:t.size,favorite:t.favorite,categories:t.categories,added:t.added,artist:t.artist||"",album:t.album||"",duration:t.duration||null,lyrics:t.lyrics||"",lyricsType:t.lyricsType||"",lyricsProvider:t.lyricsProvider||"",lyricsStatus:t.lyricsStatus||"",coverMime:t.coverBlob?.type||"",coverData:null,audioData:null}))};for(let i=0;i<tracks.length;i++){data.tracks[i].audioData=await blobToBase64(tracks[i].blob);data.tracks[i].mime=tracks[i].blob.type;if(tracks[i].coverBlob)data.tracks[i].coverData=await blobToBase64(tracks[i].coverBlob)}const blob=new Blob([JSON.stringify(data)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="FIFFY-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify("Backup berhasil dibuat.")}
 function blobToBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(",")[1]);r.onerror=reject;r.readAsDataURL(blob)})}
 function base64ToBlob(data,mime){const raw=atob(data),arr=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);return new Blob([arr],{type:mime||"audio/mpeg"})}
 $("backupBtn").onclick=backup;$("backupCard").onclick=backup;$("restoreBtn").onclick=()=>$("restoreInput").click();
@@ -1997,44 +1997,53 @@ $("chooseBackgroundBtn").addEventListener("click",()=>$("backgroundInput").click
 $("backgroundInput").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){notify("Pilih file gambar yang valid.");e.target.value="";return}try{const bitmap=await createImageBitmap(file);const max=1800,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();const data=canvas.toDataURL("image/jpeg",.78);if(data.length>2_800_000)throw new Error("too-large");fiffySettings.wallpaper=data;persistFiffySettings();applyFiffySettings();notify("Background berhasil diterapkan.")}catch(err){notify("Gambar terlalu besar atau tidak dapat diproses. Coba gambar lain.")}e.target.value=""});
 $("removeBackgroundBtn").addEventListener("click",()=>{fiffySettings.wallpaper="";persistFiffySettings();applyFiffySettings();notify("Background kembali ke default.")});
 readFiffySettings();applyFiffySettings();
-// Beat envelope reads the existing equalizer analyser; no second audio graph is created.
-let fiffyPreviousBass=0,fiffyPreviousMid=0,fiffyPreviousHigh=0,fiffyBassFloor=0,fiffyBeatStrength=0;
+// Beat detector v1.4.0.3: combine bass, drum-body and transient harmonics.
+// This catches tabla/dhol-style attacks that do not produce a deep sub-bass kick.
+let fiffyPreviousBass=0,fiffyPreviousMid=0,fiffyPreviousHigh=0;
+let fiffyBassFloor=0,fiffyMidFloor=0;
 const fiffyOriginalEqDraw=drawHeroEqualizer;
 let fiffyBeatLastHit=0;
 drawHeroEqualizer=function(){
   if(eqAnalyser&&eqData&&fiffySettings.quality==="extreme"&&fiffySettings.beatReactive){
-    const nyquist=(eqContext?.sampleRate||44100)/2;
+    const sampleRate=eqContext?.sampleRate||44100;
+    const binHz=sampleRate/(eqAnalyser.fftSize||2048);
     const bandLevel=(fromHz,toHz)=>{
-      let sum=0,n=0;
-      for(let hz=fromHz;hz<=toHz;hz+=5){
-        const idx=Math.min(eqData.length-1,Math.max(0,Math.round(hz/nyquist*eqData.length)));
-        sum+=eqData[idx]||0;n++;
-      }
-      return sum/Math.max(1,n);
+      const first=Math.max(0,Math.floor(fromHz/binHz));
+      const last=Math.min(eqData.length-1,Math.ceil(toHz/binHz));
+      let sum=0,count=0;
+      for(let i=first;i<=last;i++){sum+=eqData[i]||0;count++}
+      return sum/Math.max(1,count);
     };
-    // Vocal rejection: never trigger from the speech/vocal body or midrange alone.
-    // Primary trigger is a sharp sub-bass kick. High percussion transients are
-    // accepted only when accompanied by a simultaneous low-band instrumental hit.
-    const subBass=bandLevel(38,115);
-    const lowMid=bandLevel(115,230);
-    const percussionHigh=bandLevel(3200,9000);
-    const rise=subBass-fiffyPreviousBass;
-    const highRise=percussionHigh-fiffyPreviousHigh;
-    fiffyPreviousBass=subBass;
-    fiffyPreviousMid=lowMid;
-    fiffyPreviousHigh=percussionHigh;
+    const bass=bandLevel(42,155);
+    const drumBody=bandLevel(155,850);
+    const attack=bandLevel(2200,10500);
+    const bassRise=bass-fiffyPreviousBass;
+    const bodyRise=drumBody-fiffyPreviousMid;
+    const attackRise=attack-fiffyPreviousHigh;
+    fiffyPreviousBass=bass;
+    fiffyPreviousMid=drumBody;
+    fiffyPreviousHigh=attack;
     const now=performance.now();
-    if(!fiffyBassFloor) fiffyBassFloor=subBass;
-    fiffyBassFloor=fiffyBassFloor*.975+subBass*.025;
+    if(!fiffyBassFloor)fiffyBassFloor=bass;
+    if(!fiffyMidFloor)fiffyMidFloor=drumBody;
+    fiffyBassFloor=fiffyBassFloor*.965+bass*.035;
+    fiffyMidFloor=fiffyMidFloor*.94+drumBody*.06;
     const level=fiffySettings.beatIntensity||"medium";
-    const sensitivity=level==="low"?5.2:level==="high"?1.9:3.3;
-    const cooldown=level==="low"?340:level==="high"?145:230;
-    const bassGate=Math.max(30,fiffyBassFloor+10);
-    const kickHit=subBass>bassGate && rise>sensitivity && subBass>lowMid*.95;
-    // Cymbal/snare-like attack is ignored unless a kick/bass transient occurs too.
-    const percussionHit=percussionHigh>42 && highRise>(level==="low"?12:level==="high"?5:8) && rise>(level==="low"?4.8:level==="high"?1.4:2.8);
-    const instrumentHit=kickHit||percussionHit;
-    if(instrumentHit&&now-fiffyBeatLastHit>cooldown){
+    const cfg=level==="low"
+      ?{bassRise:2.7,bodyRise:3.0,attackRise:3.6,bassFloor:5,bodyFloor:5,attackMin:34,cooldown:225}
+      :level==="high"
+      ?{bassRise:1.05,bodyRise:1.15,attackRise:1.35,bassFloor:3,bodyFloor:3,attackMin:25,cooldown:105}
+      :{bassRise:1.65,bodyRise:1.9,attackRise:2.25,bassFloor:4,bodyFloor:4,attackMin:29,cooldown:150};
+    const bassKick=bass>Math.max(25,fiffyBassFloor+cfg.bassFloor)&&bassRise>cfg.bassRise;
+    // Tabla/dhol/snare-like hits: a sharp drum-body onset paired with a
+    // simultaneous upper-frequency attack, even when sub-bass is modest.
+    const tonalPercussion=drumBody>Math.max(22,fiffyMidFloor+cfg.bodyFloor)&&
+      bodyRise>cfg.bodyRise&&attack>cfg.attackMin&&attackRise>cfg.attackRise;
+    // A short broadband drum hit can also raise bass and upper harmonics together.
+    const broadbandHit=bassRise>cfg.bassRise*.72&&bodyRise>cfg.bodyRise*.72&&
+      attack>cfg.attackMin+3&&attackRise>cfg.attackRise*.8;
+    const instrumentHit=bassKick||tonalPercussion||broadbandHit;
+    if(instrumentHit&&now-fiffyBeatLastHit>cfg.cooldown){
       fiffyBeatLastHit=now;
       document.querySelectorAll(".glass,.nav,.quick-card,.track,.chip,.player").forEach(el=>{
         el.classList.remove("fiffy-beat-hit");
@@ -2042,10 +2051,12 @@ drawHeroEqualizer=function(){
         el.classList.add("fiffy-beat-hit");
       });
     }
-    fiffyBeatStrength*=.78;
+  }else{
+    fiffyPreviousBass=0;fiffyPreviousMid=0;fiffyPreviousHigh=0;
+    fiffyBassFloor=0;fiffyMidFloor=0;
     document.body.classList.remove("beat-pulse");
     document.body.style.removeProperty("--beat-strength");
-  }else{fiffyPreviousBass=0;fiffyPreviousMid=0;fiffyPreviousHigh=0;fiffyBassFloor=0;fiffyBeatStrength=0;document.body.classList.remove("beat-pulse");document.body.style.removeProperty("--beat-strength")}
+  }
   fiffyOriginalEqDraw();
 };
 

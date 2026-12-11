@@ -1,12 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090b16">
-<meta name="application-name" content="FIFFY v1.4.0.3">
-<title>FIFFY — Nikmati musikmu</title>
+<meta name="application-name" content="FIFFY v1.4.0.4 Beta">
+<title>FIFFY v1.4.0.4 Beta — Nikmati musikmu</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 :root{--bg:#080a14;--glass:rgba(255,255,255,.075);--glass2:rgba(255,255,255,.11);--line:rgba(255,255,255,.14);--text:#f7f7ff;--muted:#999bb4;--purple:#9c83ff;--cyan:#76d9ff;--pink:#e6a1ff;--radius:25px}
@@ -1788,15 +1787,7 @@ async function addToCategory(id){const t=tracks.find(x=>x.id===id);if(!t)return;
 async function removeFromPlaylist(id){const t=tracks.find(x=>x.id===id),c=categories.find(x=>x.id===activeCategory);if(!t||!c)return;t.categories=(t.categories||[]).filter(x=>x!==c.id);await save("tracks",t);render();notify('“'+t.name+'” dihapus dari playlist '+c.name+'.')}
 function moveToPlaylist(id){const t=tracks.find(x=>x.id===id),from=categories.find(x=>x.id===activeCategory);if(!t||!from)return;const destinations=categories.filter(c=>c.id!==from.id);if(!destinations.length){notify("Belum ada playlist lain untuk tujuan pemindahan.");return}const options=destinations.map((c,i)=>`<button class="playlist-option" style="animation-delay:${i*45}ms" data-move-to="${escapeHTML(c.id)}"><span class="playlist-folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h7l2 2h9v11H3z"/></svg></span><span class="playlist-option-copy"><strong>${escapeHTML(c.name)}</strong><small>${(t.categories||[]).includes(c.id)?"Lagu sudah ada di playlist ini":"Pindahkan lagu ke sini"}</small></span><span class="playlist-arrow">›</span></button>`).join("");openPlaylistDialog("Pindahkan lagu","Pilih playlist tujuan untuk “"+t.name+"”. Lagu akan keluar dari playlist "+from.name+".",`<div class="playlist-options">${options}</div>`);$("playlistDialogBody").querySelectorAll("[data-move-to]").forEach(btn=>btn.addEventListener("click",async()=>{const dest=categories.find(c=>c.id===btn.dataset.moveTo);if(!dest)return;t.categories=t.categories||[];if(t.categories.includes(dest.id)){closePlaylistDialog();notify("Lagu sudah ada di playlist "+dest.name+".");return}t.categories=t.categories.filter(x=>x!==from.id);t.categories.push(dest.id);await save("tracks",t);activeCategory=dest.id;currentView="all";closePlaylistDialog();render();notify("Lagu dipindahkan ke playlist "+dest.name+".")}))}
 function openCreatePlaylist(){openPlaylistDialog("Buat playlist baru","Beri nama untuk koleksi musik barumu.",`<form id="createPlaylistForm"><input class="playlist-name-input" id="newPlaylistName" maxlength="45" placeholder="Contoh: Chill, Favorit, Road Trip" autocomplete="off" required><div class="playlist-dialog-actions"><button class="playlist-action" type="button" id="cancelPlaylistCreate">Batal</button><button class="playlist-action primary-action" type="submit">＋ Buat Playlist</button></div></form>`);const input=$("newPlaylistName");$("cancelPlaylistCreate").onclick=closePlaylistDialog;$("createPlaylistForm").addEventListener("submit",async e=>{e.preventDefault();const name=input.value.trim();if(!name){input.focus();return}if(categories.some(c=>c.name.toLowerCase()===name.toLowerCase())){notify("Nama playlist itu sudah dipakai.");input.focus();return}const c={id:uid(),name};await save("categories",c);categories.push(c);activeCategory=c.id;currentView="all";closePlaylistDialog();render();notify("Playlist berhasil dibuat.")});setTimeout(()=>input.focus(),100)}
-function openUpdateInfo(){openPlaylistDialog("Yang baru di FIFFY v1.4.0.3","Pembaruan tampilan, kontrol grafis, pemutar musik, dan respons visual audio.",`<div class="update-version">✦ FIFFY VERSION 1.4.0.3</div><p class="update-intro">FIFFY v1.4 menghadirkan penyempurnaan pengalaman mendengarkan musik: pilihan kualitas grafis yang lebih fleksibel, tampilan Liquid Glass yang lebih matang, pemutar ringkas yang mudah diatur, serta respons visual musik yang lebih peka.</p><div class="update-list">
-<article class="update-item"><div class="update-icon">▦</div><div><strong>Graphics Quality — LOW, MEDIUM, HIGH & EXTREME</strong><p><b>LOW · Simple Mode:</b> tampilan ringan dengan animasi dan efek visual minimal untuk mengutamakan performa. <b>MEDIUM · Basic Motion:</b> blur dan gerakan ringan dengan tampilan seimbang. <b>HIGH · Liquid Glass:</b> efek kaca berlapis dengan refleksi, refraksi, dan fluid motion. <b>EXTREME · Ultra Liquid Glass:</b> transparansi lebih kuat, detail optik di tepian, dan efek Liquid Glass paling lengkap.</p></div></article>
-<article class="update-item"><div class="update-icon">◇</div><div><strong>Liquid Glass Interface Refinement</strong><p>Efek visual diselaraskan pada berbagai elemen antarmuka, termasuk bar, kartu, navigasi, dan pemutar. Transisi dibuat lebih halus dengan highlight dan lapisan kaca yang menyesuaikan tingkat Graphics Quality.</p></div></article>
-<article class="update-item"><div class="update-icon">♫</div><div><strong>Compact & Draggable Music Player</strong><p>Mini-player dibuat lebih ringkas agar tidak memakan banyak ruang. Pada mode selain LOW, posisi player dapat dipindahkan sesuai kebutuhan; mode LOW mempertahankan posisi tetap demi tampilan yang sederhana.</p></div></article>
-<article class="update-item"><div class="update-icon">〰</div><div><strong>Beat & Percussion Detection Improvements</strong><p>Analisis respons audio disempurnakan dengan membaca perubahan energi bass, badan drum, dan serangan frekuensi tinggi. Deteksi lebih peka terhadap hentakan kick, snare, tabla, dhol, serta pola perkusi yang tidak selalu menghasilkan bass dalam.</p></div></article>
-<article class="update-item"><div class="update-icon">◉</div><div><strong>Beat Reactive Glass & Intensity Control</strong><p>Elemen visual dapat bereaksi terhadap beat dan bass saat Beat Reactive Glass diaktifkan pada EXTREME. Intensitas getaran menyediakan pilihan LOW yang lembut, MEDIUM yang seimbang, dan HIGH yang lebih terasa. Respons diperhalus agar ketukan yang jelas lebih jarang terlewat.</p></div></article>
-<article class="update-item"><div class="update-icon">▧</div><div><strong>Custom Background & iPad Scrolling Fix</strong><p>Gunakan gambar sendiri sebagai wallpaper atau kembalikan ke latar bawaan. Lapisan wallpaper diperbaiki agar tetap diam pada viewport ketika konten digulir di iPad, tanpa menghambat scroll halaman.</p></div></article>
-<article class="update-item"><div class="update-icon">✧</div><div><strong>Interface, Navigation & Stability Refinements</strong><p>Penyempurnaan dilakukan pada tampilan navigasi, interaksi elemen, transisi antarmuka, dan penyesuaian tampilan agar pengalaman penggunaan lebih konsisten di berbagai ukuran layar.</p></div></article>
-</div>`) }
+function openUpdateInfo(){openPlaylistDialog("Yang baru di FIFFY v1.4.0.3","Penyempurnaan terbaru pada deteksi ketukan dan respons visual musik.",`<div class="update-version">✦ FIFFY VERSION 1.4.0.3</div><p class="update-intro">FIFFY v1.4.0.3 berfokus pada peningkatan kepekaan deteksi drum dan perkusi agar respons visual lebih konsisten pada berbagai karakter musik.</p><div class="update-list"><article class="update-item"><div class="update-icon">〰</div><div><strong>Percussion Detection Improvements</strong><p>Deteksi ketukan diperluas agar lebih peka terhadap hentakan drum, tabla, dhol, dan perkusi dengan karakter frekuensi yang beragam.</p></div></article><article class="update-item"><div class="update-icon">◉</div><div><strong>More Consistent Beat Response</strong><p>Respons visual dibuat lebih sigap dan konsisten, sehingga ketukan yang jelas tidak mudah terlewat.</p></div></article></div>`)}
 function createCategory(){openCreatePlaylist()}
 async function deleteCategory(id){const c=categories.find(x=>x.id===id);if(!c)return;openPlaylistDialog("Hapus playlist?","Apakah Anda yakin ingin menghapus playlist “"+c.name+"”? Lagu di dalamnya tidak akan ikut terhapus.",`<div class="playlist-dialog-actions"><button class="playlist-action" type="button" id="cancelPlaylistDelete">Enggak</button><button class="playlist-action danger-action" type="button" id="confirmPlaylistDelete">Iya, hapus</button></div>`);$("cancelPlaylistDelete").onclick=closePlaylistDialog;$("confirmPlaylistDelete").onclick=async()=>{const stillExists=categories.find(x=>x.id===id);if(!stillExists){closePlaylistDialog();return}await remove("categories",id);categories=categories.filter(x=>x.id!==id);for(const t of tracks){t.categories=(t.categories||[]).filter(x=>x!==id);await save("tracks",t)}if(activeCategory===id)activeCategory=null;closePlaylistDialog();render();notify("Playlist berhasil dihapus.")}}
 $("addCategoryNav").onclick=createCategory;
@@ -2810,6 +2801,67 @@ body.custom-wallpaper::before{
 }
 </style>
 
+
+<!-- EXTREME optical lens filter: progressive low-frequency refraction with edge-weighted displacement. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <filter id="fiffyExtremeLens" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="17" result="lensNoise"/>
+    <feGaussianBlur in="lensNoise" stdDeviation="1.15" result="softNoise"/>
+    <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="25" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<style id="fiffy-v1404-extreme-optical-refraction">
+/* EXTREME only: lens-like backdrop refraction, shaped edge reflections, clear center.
+   The first declarations are broad-browser fallbacks; url() is progressive enhancement. */
+body.quality-extreme .glass,
+body.quality-extreme .player{
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(255,255,255,.012) 0%,rgba(220,240,255,.018) 58%,rgba(255,255,255,.075) 100%),
+    linear-gradient(135deg,rgba(255,255,255,.045),rgba(150,205,245,.018) 44%,rgba(255,255,255,.035))!important;
+  -webkit-backdrop-filter:blur(5px) saturate(235%) contrast(122%)!important;
+  backdrop-filter:blur(5px) saturate(235%) contrast(122%)!important;
+  border:1px solid rgba(235,247,255,.42)!important;
+  box-shadow:0 22px 72px rgba(0,0,0,.32),
+    inset 0 1.4px 0 rgba(255,255,255,.66),
+    inset 1px 0 0 rgba(255,255,255,.27),
+    inset -1px 0 0 rgba(160,215,255,.23),
+    inset 0 -1.5px 0 rgba(150,205,255,.25),
+    0 0 28px rgba(145,205,255,.11)!important;
+}
+/* Browsers that allow SVG filter references in backdrop-filter get real displacement. */
+@supports ((backdrop-filter:url(#fiffyExtremeLens)) or (-webkit-backdrop-filter:url(#fiffyExtremeLens))){
+  body.quality-extreme .glass,body.quality-extreme .player{
+    -webkit-backdrop-filter:url(#fiffyExtremeLens) blur(5px) saturate(235%) contrast(122%)!important;
+    backdrop-filter:url(#fiffyExtremeLens) blur(5px) saturate(235%) contrast(122%)!important;
+  }
+}
+/* Optical rim: layered inner Fresnel-like reflections follow each panel's own radius. */
+body.quality-extreme .glass:before,body.quality-extreme .player:before{
+  content:""!important;display:block!important;position:absolute;inset:0;z-index:0;
+  border-radius:inherit;pointer-events:none;opacity:1!important;
+  background:
+    radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(255,255,255,.025) 72%,rgba(255,255,255,.13) 100%),
+    linear-gradient(180deg,rgba(255,255,255,.34),transparent 9%,transparent 82%,rgba(180,225,255,.16)),
+    linear-gradient(90deg,rgba(255,255,255,.17),transparent 5%,transparent 94%,rgba(180,225,255,.14))!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.17),inset 0 0 22px rgba(190,225,255,.075);
+  mix-blend-mode:screen;
+}
+/* Controlled edge caustics; the middle remains visually clean and readable. */
+body.quality-extreme .glass:after,body.quality-extreme .player:after{
+  content:""!important;display:block!important;position:absolute;inset:-1px;z-index:0;
+  border-radius:inherit;pointer-events:none;opacity:.9!important;
+  background:
+    radial-gradient(ellipse at 0% 50%,rgba(255,255,255,.18),transparent 18%),
+    radial-gradient(ellipse at 100% 50%,rgba(130,205,255,.16),transparent 19%),
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.19),transparent 22%),
+    radial-gradient(ellipse at 50% 100%,rgba(140,205,255,.13),transparent 24%),
+    linear-gradient(112deg,transparent 23%,rgba(255,255,255,.13) 31%,transparent 39%);
+  mix-blend-mode:screen;animation:fiffyExtremeCaustic 7.5s ease-in-out infinite;
+}
+@keyframes fiffyExtremeCaustic{0%,100%{opacity:.58;transform:scale(1)}50%{opacity:.96;transform:scale(1.006)}}
+body.quality-extreme .glass>* ,body.quality-extreme .player>*{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){body.quality-extreme .glass:after,body.quality-extreme .player:after{animation:none!important}}
+</style>
 </body>
 </html>
 

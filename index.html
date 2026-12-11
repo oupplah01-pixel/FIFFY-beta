@@ -1315,6 +1315,21 @@ body:not(.quality-low) .nav.fiffy-nav-dragging{touch-action:none!important;curso
 @keyframes fiffyExtremeRefraction{0%,100%{transform:translateX(-32%) rotate(8deg)}50%{transform:translateX(32%) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){body.quality-extreme .glass::before,body.quality-extreme .nav::before,body.quality-extreme .quick-card::before,body.quality-extreme .track::before,body.quality-extreme .chip::before,body.quality-extreme .player::before{animation:none}}
 </style>
+
+<style id="fiffy-v1404-beta-bugfix-overrides">
+/* Graphics preset hand-off: force the new preset to paint immediately. */
+body.quality-switching .glass,body.quality-switching .nav,body.quality-switching .quick-card,
+body.quality-switching .track,body.quality-switching .chip,body.quality-switching .icon-btn,
+body.quality-switching .small-btn,body.quality-switching .track-menu,body.quality-switching .player{
+  transition:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+/* Category pills: avoid the duplicate active halo seen around playlist names. */
+#categoryNav .nav.active::before,#categoryNav .nav.active::after{content:none!important;display:none!important;animation:none!important}
+#categoryNav .nav.active{outline:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important}
+/* Menus are portaled to body by the handler below, so no row clipping/stacking context can bury them. */
+body>.track-menu{position:fixed!important;z-index:2147483000!important;right:auto!important;left:auto;top:auto;width:min(220px,calc(100vw - 28px))!important;max-height:min(60vh,360px);overflow:auto;overscroll-behavior:contain}
+body>.track-menu.open{display:block!important}
+</style>
 </head>
 <body>
 <!-- FIFFY Extreme optical lens filter: subtle displacement through the glass material. -->
@@ -1338,7 +1353,7 @@ body:not(.quality-low) .nav.fiffy-nav-dragging{touch-action:none!important;curso
 <button class="nav" id="settingsNav" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.82.5l-.06.06h-3.4l-.03-.08a1.7 1.7 0 0 0-1.38-1.16 1.7 1.7 0 0 0-1.5.55l-.06.06-2.94-1.7.02-.08a1.7 1.7 0 0 0-.5-1.82l-.06-.06v-3.4l.08-.03a1.7 1.7 0 0 0 1.16-1.38 1.7 1.7 0 0 0-.55-1.5l-.06-.06 1.7-2.94.08.02a1.7 1.7 0 0 0 1.82-.5l.06-.06h3.4l.03.08a1.7 1.7 0 0 0 1.38 1.16 1.7 1.7 0 0 0 1.5-.55l.06-.06 2.94 1.7-.02.08a1.7 1.7 0 0 0 .5 1.82l.06.06z"/></svg><span>Pengaturan</span></button>
 </nav>
 <div class="nav-label">KOLEKSI</div><nav><button class="nav" id="addCategoryNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg><span>Buat Playlist</span></button></nav>
-<div id="categoryNav"></div><div class="side-spacer"></div><div class="creator"><strong>Created by Rafif</strong><br><span class="version">FIFFY v1.4.0.3</span></div>
+<div id="categoryNav"></div><div class="side-spacer"></div><div class="creator"><strong>Created by Rafif</strong><br><span class="version">FIFFY v1.4.0.4 Beta</span></div>
 </aside>
 <main class="main">
 <div class="topbar"><div class="greeting"><strong>Ruang musikmu</strong><br>Semua yang ingin kamu dengarkan.</div><div class="top-actions">
@@ -1787,15 +1802,58 @@ async function addToCategory(id){const t=tracks.find(x=>x.id===id);if(!t)return;
 async function removeFromPlaylist(id){const t=tracks.find(x=>x.id===id),c=categories.find(x=>x.id===activeCategory);if(!t||!c)return;t.categories=(t.categories||[]).filter(x=>x!==c.id);await save("tracks",t);render();notify('“'+t.name+'” dihapus dari playlist '+c.name+'.')}
 function moveToPlaylist(id){const t=tracks.find(x=>x.id===id),from=categories.find(x=>x.id===activeCategory);if(!t||!from)return;const destinations=categories.filter(c=>c.id!==from.id);if(!destinations.length){notify("Belum ada playlist lain untuk tujuan pemindahan.");return}const options=destinations.map((c,i)=>`<button class="playlist-option" style="animation-delay:${i*45}ms" data-move-to="${escapeHTML(c.id)}"><span class="playlist-folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h7l2 2h9v11H3z"/></svg></span><span class="playlist-option-copy"><strong>${escapeHTML(c.name)}</strong><small>${(t.categories||[]).includes(c.id)?"Lagu sudah ada di playlist ini":"Pindahkan lagu ke sini"}</small></span><span class="playlist-arrow">›</span></button>`).join("");openPlaylistDialog("Pindahkan lagu","Pilih playlist tujuan untuk “"+t.name+"”. Lagu akan keluar dari playlist "+from.name+".",`<div class="playlist-options">${options}</div>`);$("playlistDialogBody").querySelectorAll("[data-move-to]").forEach(btn=>btn.addEventListener("click",async()=>{const dest=categories.find(c=>c.id===btn.dataset.moveTo);if(!dest)return;t.categories=t.categories||[];if(t.categories.includes(dest.id)){closePlaylistDialog();notify("Lagu sudah ada di playlist "+dest.name+".");return}t.categories=t.categories.filter(x=>x!==from.id);t.categories.push(dest.id);await save("tracks",t);activeCategory=dest.id;currentView="all";closePlaylistDialog();render();notify("Lagu dipindahkan ke playlist "+dest.name+".")}))}
 function openCreatePlaylist(){openPlaylistDialog("Buat playlist baru","Beri nama untuk koleksi musik barumu.",`<form id="createPlaylistForm"><input class="playlist-name-input" id="newPlaylistName" maxlength="45" placeholder="Contoh: Chill, Favorit, Road Trip" autocomplete="off" required><div class="playlist-dialog-actions"><button class="playlist-action" type="button" id="cancelPlaylistCreate">Batal</button><button class="playlist-action primary-action" type="submit">＋ Buat Playlist</button></div></form>`);const input=$("newPlaylistName");$("cancelPlaylistCreate").onclick=closePlaylistDialog;$("createPlaylistForm").addEventListener("submit",async e=>{e.preventDefault();const name=input.value.trim();if(!name){input.focus();return}if(categories.some(c=>c.name.toLowerCase()===name.toLowerCase())){notify("Nama playlist itu sudah dipakai.");input.focus();return}const c={id:uid(),name};await save("categories",c);categories.push(c);activeCategory=c.id;currentView="all";closePlaylistDialog();render();notify("Playlist berhasil dibuat.")});setTimeout(()=>input.focus(),100)}
-function openUpdateInfo(){openPlaylistDialog("Yang baru di FIFFY v1.4.0.3","Penyempurnaan terbaru pada deteksi ketukan dan respons visual musik.",`<div class="update-version">✦ FIFFY VERSION 1.4.0.3</div><p class="update-intro">FIFFY v1.4.0.3 berfokus pada peningkatan kepekaan deteksi drum dan perkusi agar respons visual lebih konsisten pada berbagai karakter musik.</p><div class="update-list"><article class="update-item"><div class="update-icon">〰</div><div><strong>Percussion Detection Improvements</strong><p>Deteksi ketukan diperluas agar lebih peka terhadap hentakan drum, tabla, dhol, dan perkusi dengan karakter frekuensi yang beragam.</p></div></article><article class="update-item"><div class="update-icon">◉</div><div><strong>More Consistent Beat Response</strong><p>Respons visual dibuat lebih sigap dan konsisten, sehingga ketukan yang jelas tidak mudah terlewat.</p></div></article></div>`)}
+function openUpdateInfo(){openPlaylistDialog("Yang baru di FIFFY v1.4.0.4 Beta","Penyempurnaan terbaru pada deteksi ketukan dan respons visual musik.",`<div class="update-version">✦ FIFFY VERSION 1.4.0.4 BETA</div><p class="update-intro">FIFFY v1.4.0.4 Beta membawa peningkatan deteksi perkusi dari 1.4.0.3 serta perbaikan tampilan playlist, menu lagu pada High dan Extreme, dan perpindahan preset grafis tanpa perlu memuat ulang halaman.</p><div class="update-list"><article class="update-item"><div class="update-icon">〰</div><div><strong>Percussion Detection Improvements</strong><p>Deteksi ketukan diperluas agar lebih peka terhadap hentakan drum, tabla, dhol, dan perkusi dengan karakter frekuensi yang beragam.</p></div></article><article class="update-item"><div class="update-icon">◉</div><div><strong>More Consistent Beat Response</strong><p>Respons visual dibuat lebih sigap dan konsisten, sehingga ketukan yang jelas tidak mudah terlewat.</p></div></article></div>`)}
 function createCategory(){openCreatePlaylist()}
 async function deleteCategory(id){const c=categories.find(x=>x.id===id);if(!c)return;openPlaylistDialog("Hapus playlist?","Apakah Anda yakin ingin menghapus playlist “"+c.name+"”? Lagu di dalamnya tidak akan ikut terhapus.",`<div class="playlist-dialog-actions"><button class="playlist-action" type="button" id="cancelPlaylistDelete">Enggak</button><button class="playlist-action danger-action" type="button" id="confirmPlaylistDelete">Iya, hapus</button></div>`);$("cancelPlaylistDelete").onclick=closePlaylistDialog;$("confirmPlaylistDelete").onclick=async()=>{const stillExists=categories.find(x=>x.id===id);if(!stillExists){closePlaylistDialog();return}await remove("categories",id);categories=categories.filter(x=>x.id!==id);for(const t of tracks){t.categories=(t.categories||[]).filter(x=>x!==id);await save("tracks",t)}if(activeCategory===id)activeCategory=null;closePlaylistDialog();render();notify("Playlist berhasil dihapus.")}}
 $("addCategoryNav").onclick=createCategory;
 $("updateInfoNav").onclick=openUpdateInfo;
+// Stable song menu placement: move the open menu to body and anchor it to the tapped button.
+function fiffyRestoreTrackMenu(menu){
+  if(!menu)return;
+  menu.classList.remove("open");
+  const home=menu.__fiffyHome;
+  if(home&&menu.parentElement!==home)home.appendChild(menu);
+  menu.style.removeProperty("position");menu.style.removeProperty("left");menu.style.removeProperty("top");
+  menu.style.removeProperty("right");menu.style.removeProperty("z-index");menu.style.removeProperty("max-height");menu.style.removeProperty("overflow");
+}
+function fiffyCloseTrackMenus(){
+  document.querySelectorAll(".track-menu").forEach(fiffyRestoreTrackMenu);
+  document.querySelectorAll(".track.menu-active").forEach(row=>row.classList.remove("menu-active"));
+}
+document.addEventListener("click",e=>{
+  const more=e.target.closest&&e.target.closest("[data-more]");
+  if(more){
+    e.preventDefault();e.stopImmediatePropagation();
+    const id=more.dataset.more,menu=document.querySelector(`[data-menu="${CSS.escape(id)}"]`);
+    const wasOpen=menu&&menu.classList.contains("open");
+    fiffyCloseTrackMenus();
+    if(menu&&!wasOpen){
+      const rect=more.getBoundingClientRect(),gap=8,width=Math.min(220,window.innerWidth-28);
+      menu.__fiffyHome=menu.parentElement;
+      document.body.appendChild(menu);
+      menu.style.setProperty("position","fixed","important");
+      menu.style.setProperty("width",width+"px","important");
+      menu.style.setProperty("z-index","2147483000","important");
+      const estimatedHeight=Math.min(menu.scrollHeight||190,window.innerHeight*.6);
+      const top=rect.bottom+gap+estimatedHeight>window.innerHeight-12?Math.max(12,rect.top-gap-estimatedHeight):Math.min(window.innerHeight-estimatedHeight-12,rect.bottom+gap);
+      const left=Math.max(14,Math.min(window.innerWidth-width-14,rect.right-width));
+      menu.style.setProperty("top",top+"px","important");menu.style.setProperty("left",left+"px","important");menu.style.setProperty("right","auto","important");
+      menu.style.setProperty("max-height","60vh","important");menu.style.setProperty("overflow","auto","important");
+      menu.classList.add("open");more.closest(".track")?.classList.add("menu-active");
+    }
+    return;
+  }
+  if(e.target.closest&&e.target.closest(".track-menu")){
+    if(e.target.closest("[data-action]"))fiffyCloseTrackMenus();
+    return;
+  }
+  fiffyCloseTrackMenus();
+},true);
+
 document.addEventListener("click",e=>{if(e.target.closest("#settingsNav")){e.preventDefault();openSettings();return}const more=e.target.closest("[data-more]");if(more){const id=more.dataset.more;const menu=document.querySelector(`[data-menu="${CSS.escape(id)}"]`);const willOpen=menu&&!menu.classList.contains("open");document.querySelectorAll(".track-menu.open").forEach(m=>m.classList.remove("open"));document.querySelectorAll(".track.menu-active").forEach(row=>row.classList.remove("menu-active"));if(willOpen){menu.classList.add("open");more.closest(".track")?.classList.add("menu-active")}return}const action=e.target.closest("[data-action]");if(action){const id=action.dataset.id,act=action.dataset.action;document.querySelectorAll(".track-menu.open").forEach(m=>m.classList.remove("open"));if(act==="favorite")toggleFavorite(id);if(act==="playlist")addToCategory(id);if(act==="move-playlist")moveToPlaylist(id);if(act==="remove-playlist")removeFromPlaylist(id);if(act==="delete-track")deleteTrack(id);return}const delPlaylist=e.target.closest("[data-delete-playlist]");if(delPlaylist){deleteCategory(delPlaylist.dataset.deletePlaylist);return}if(!e.target.closest(".track-menu-wrap")){document.querySelectorAll(".track-menu.open").forEach(m=>m.classList.remove("open"));document.querySelectorAll(".track.menu-active").forEach(row=>row.classList.remove("menu-active"))}const view=e.target.closest("[data-view]");if(view){currentView=view.dataset.view;activeCategory=null;render()}const cat=e.target.closest("[data-category]");if(cat){activeCategory=cat.dataset.category;currentView="all";render()}const chip=e.target.closest("[data-chip]");if(chip){activeCategory=chip.dataset.chip||null;currentView="all";render()}const play=e.target.closest("[data-play]");if(play){const id=play.dataset.play;if(currentId===id&&!audio.paused)audio.pause();else playTrack(id)}const fav=e.target.closest("[data-fav]");if(fav)toggleFavorite(fav.dataset.fav);const add=e.target.closest("[data-addcat]");if(add)addToCategory(add.dataset.addcat);});
 $("search").addEventListener("input",renderTracks);
 $("categoryNav").addEventListener("contextmenu",e=>{const b=e.target.closest("[data-category]");if(!b)return;e.preventDefault();deleteCategory(b.dataset.category)});
-async function backup(){notify("Menyiapkan backup...");const data={app:"FIFFY",version:"1.4.0.3",created:new Date().toISOString(),categories,tracks:tracks.map(t=>({id:t.id,name:t.name,fileName:t.fileName,size:t.size,favorite:t.favorite,categories:t.categories,added:t.added,artist:t.artist||"",album:t.album||"",duration:t.duration||null,lyrics:t.lyrics||"",lyricsType:t.lyricsType||"",lyricsProvider:t.lyricsProvider||"",lyricsStatus:t.lyricsStatus||"",coverMime:t.coverBlob?.type||"",coverData:null,audioData:null}))};for(let i=0;i<tracks.length;i++){data.tracks[i].audioData=await blobToBase64(tracks[i].blob);data.tracks[i].mime=tracks[i].blob.type;if(tracks[i].coverBlob)data.tracks[i].coverData=await blobToBase64(tracks[i].coverBlob)}const blob=new Blob([JSON.stringify(data)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="FIFFY-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify("Backup berhasil dibuat.")}
+async function backup(){notify("Menyiapkan backup...");const data={app:"FIFFY",version:"1.4.0.4-beta",created:new Date().toISOString(),categories,tracks:tracks.map(t=>({id:t.id,name:t.name,fileName:t.fileName,size:t.size,favorite:t.favorite,categories:t.categories,added:t.added,artist:t.artist||"",album:t.album||"",duration:t.duration||null,lyrics:t.lyrics||"",lyricsType:t.lyricsType||"",lyricsProvider:t.lyricsProvider||"",lyricsStatus:t.lyricsStatus||"",coverMime:t.coverBlob?.type||"",coverData:null,audioData:null}))};for(let i=0;i<tracks.length;i++){data.tracks[i].audioData=await blobToBase64(tracks[i].blob);data.tracks[i].mime=tracks[i].blob.type;if(tracks[i].coverBlob)data.tracks[i].coverData=await blobToBase64(tracks[i].coverBlob)}const blob=new Blob([JSON.stringify(data)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="FIFFY-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify("Backup berhasil dibuat.")}
 function blobToBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(",")[1]);r.onerror=reject;r.readAsDataURL(blob)})}
 function base64ToBlob(data,mime){const raw=atob(data),arr=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);return new Blob([arr],{type:mime||"audio/mpeg"})}
 $("backupBtn").onclick=backup;$("backupCard").onclick=backup;$("restoreBtn").onclick=()=>$("restoreInput").click();
@@ -1979,7 +2037,25 @@ const qualityDescriptions={low:"Simple Mode: tanpa animasi dan efek visual berat
 let fiffySettings={quality:"medium",beatReactive:false,beatIntensity:"medium",wallpaper:""};
 function readFiffySettings(){try{const saved=JSON.parse(localStorage.getItem(FIFFY_SETTINGS_KEY)||"{}");fiffySettings={...fiffySettings,...saved};if(!["low","medium","high","extreme"].includes(fiffySettings.quality))fiffySettings.quality="medium";if(!["low","medium","high"].includes(fiffySettings.beatIntensity))fiffySettings.beatIntensity="medium";if(typeof fiffySettings.wallpaper!=="string")fiffySettings.wallpaper="";}catch(e){fiffySettings={quality:"medium",beatReactive:false,beatIntensity:"medium",wallpaper:""}}}
 function persistFiffySettings(){try{localStorage.setItem(FIFFY_SETTINGS_KEY,JSON.stringify(fiffySettings));}catch(e){notify("Pengaturan tidak dapat disimpan. Coba gunakan gambar background yang lebih kecil.")}}
-function applyFiffySettings(){document.body.classList.remove("quality-low","quality-medium","quality-high","quality-extreme");document.body.classList.add("quality-"+fiffySettings.quality);document.body.classList.toggle("beat-glass-on",!!fiffySettings.beatReactive&&fiffySettings.quality==="extreme");document.body.dataset.beatIntensity=fiffySettings.beatIntensity||"medium";if(fiffySettings.wallpaper){document.body.classList.add("custom-wallpaper");document.body.style.setProperty("--fiffy-wallpaper",`url("${fiffySettings.wallpaper}")`)}else{document.body.classList.remove("custom-wallpaper");document.body.style.removeProperty("--fiffy-wallpaper")}document.querySelectorAll("[data-quality]").forEach(b=>{const active=b.dataset.quality===fiffySettings.quality;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(active))});const toggle=$("beatReactiveToggle");if(toggle){toggle.checked=!!fiffySettings.beatReactive;toggle.disabled=fiffySettings.quality!=="extreme"}const intensity=$("beatIntensitySelect");if(intensity){intensity.value=fiffySettings.beatIntensity||"medium";intensity.disabled=fiffySettings.quality!=="extreme"||!fiffySettings.beatReactive}const status=$("backgroundStatus");if(status)status.textContent=fiffySettings.wallpaper?"Background kustom sedang digunakan.":"Background default FIFFY sedang digunakan.";const desc=$("qualityDescription");if(desc)desc.textContent=qualityDescriptions[fiffySettings.quality]}
+// Force a clean style/compositing hand-off after a graphics preset change.
+// A temporary no-transition frame prevents WebKit from retaining the previous preset's blur.
+let fiffyQualityPaintToken=0;
+function refreshQualityCompositing(){
+  const token=++fiffyQualityPaintToken;
+  document.body.classList.add("quality-switching");
+  void getComputedStyle(document.body).getPropertyValue("--fiffy-quality-paint");
+  void document.body.offsetHeight;
+  requestAnimationFrame(()=>{
+    if(token!==fiffyQualityPaintToken)return;
+    document.body.classList.remove("quality-switching");
+    void getComputedStyle(document.body).backdropFilter;
+    document.querySelectorAll(".glass,.nav,.quick-card,.track,.chip,.icon-btn,.small-btn,.track-menu,.player").forEach(el=>{
+      void getComputedStyle(el).webkitBackdropFilter;
+      void el.offsetHeight;
+    });
+  });
+}
+function applyFiffySettings(){document.body.classList.remove("quality-low","quality-medium","quality-high","quality-extreme");document.body.classList.add("quality-"+fiffySettings.quality);document.body.classList.toggle("beat-glass-on",!!fiffySettings.beatReactive&&fiffySettings.quality==="extreme");document.body.dataset.beatIntensity=fiffySettings.beatIntensity||"medium";refreshQualityCompositing();if(fiffySettings.wallpaper){document.body.classList.add("custom-wallpaper");document.body.style.setProperty("--fiffy-wallpaper",`url("${fiffySettings.wallpaper}")`)}else{document.body.classList.remove("custom-wallpaper");document.body.style.removeProperty("--fiffy-wallpaper")}document.querySelectorAll("[data-quality]").forEach(b=>{const active=b.dataset.quality===fiffySettings.quality;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(active))});const toggle=$("beatReactiveToggle");if(toggle){toggle.checked=!!fiffySettings.beatReactive;toggle.disabled=fiffySettings.quality!=="extreme"}const intensity=$("beatIntensitySelect");if(intensity){intensity.value=fiffySettings.beatIntensity||"medium";intensity.disabled=fiffySettings.quality!=="extreme"||!fiffySettings.beatReactive}const status=$("backgroundStatus");if(status)status.textContent=fiffySettings.wallpaper?"Background kustom sedang digunakan.":"Background default FIFFY sedang digunakan.";const desc=$("qualityDescription");if(desc)desc.textContent=qualityDescriptions[fiffySettings.quality]}
 function openSettings(){const o=$("settingsOverlay");o.hidden=false;o.style.setProperty("display","grid","important");o.style.setProperty("visibility","visible","important");o.style.setProperty("pointer-events","auto","important");o.setAttribute("aria-hidden","false");applyFiffySettings();document.body.style.overflow="hidden"}
 function closeSettings(){const o=$("settingsOverlay");o.hidden=true;o.style.setProperty("display","none","important");o.style.setProperty("visibility","hidden","important");o.style.setProperty("pointer-events","none","important");o.setAttribute("aria-hidden","true");document.body.style.overflow=""}
 // Always start closed. Settings is only opened from the main-menu navigation item.

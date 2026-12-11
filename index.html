@@ -2861,9 +2861,11 @@ body.custom-wallpaper::before{
   content:"";
   position:fixed;
   inset:0;
-  width:100%;
+  width:100vw;
+  /* svh is stable while Safari's address/tab bars expand or collapse.
+     Avoid 100dvh here: it changes during scrolling and rescales cover images. */
   height:100vh;
-  height:100dvh;
+  height:100svh;
   z-index:-1;
   pointer-events:none;
   background-color:#080a14;
@@ -2871,9 +2873,8 @@ body.custom-wallpaper::before{
   background-position:center center;
   background-size:cover;
   background-repeat:no-repeat;
-  transform:translateZ(0);
-  -webkit-transform:translateZ(0);
-  will-change:transform;
+  /* Do not promote this fixed layer with transforms; WebKit can resize its
+     composited surface as the browser chrome changes during scroll. */
 }
 </style>
 
@@ -2937,6 +2938,40 @@ body.quality-extreme .glass:after,body.quality-extreme .player:after{
 @keyframes fiffyExtremeCaustic{0%,100%{opacity:.58;transform:scale(1)}50%{opacity:.96;transform:scale(1.006)}}
 body.quality-extreme .glass>* ,body.quality-extreme .player>*{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){body.quality-extreme .glass:after,body.quality-extreme .player:after{animation:none!important}}
+</style>
+
+<style id="fiffy-v1404-ipad-extreme-optical-fallback">
+/* iPad Safari fallback: retain a visibly thick optical-glass material when SVG URL backdrop filters are ignored. */
+@supports (-webkit-touch-callout: none) {
+  body.quality-extreme .glass, body.quality-extreme .nav,
+  body.quality-extreme .quick-card, body.quality-extreme .track,
+  body.quality-extreme .chip, body.quality-extreme .icon-btn,
+  body.quality-extreme .small-btn, body.quality-extreme .track-menu,
+  body.quality-extreme .player {
+    background: linear-gradient(138deg, rgba(255,255,255,.19), rgba(174,198,255,.105) 24%, rgba(70,100,155,.105) 58%, rgba(255,255,255,.14)) !important;
+    background-color: rgba(170,190,230,.12) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.85) contrast(1.12) !important;
+    backdrop-filter: blur(18px) saturate(1.85) contrast(1.12) !important;
+    border: 1px solid rgba(255,255,255,.48) !important;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(255,255,255,.24),
+      inset 1px 0 0 rgba(255,255,255,.32), inset -1px 0 0 rgba(255,255,255,.28),
+      0 12px 34px rgba(0,0,0,.22) !important;
+  }
+  body.quality-extreme .glass::before, body.quality-extreme .nav::before,
+  body.quality-extreme .quick-card::before, body.quality-extreme .track::before,
+  body.quality-extreme .chip::before, body.quality-extreme .icon-btn::before,
+  body.quality-extreme .small-btn::before, body.quality-extreme .track-menu::before,
+  body.quality-extreme .player::before {
+    background: radial-gradient(ellipse 82% 120% at 0% 50%, rgba(255,255,255,.34), transparent 58%),
+      radial-gradient(ellipse 82% 120% at 100% 50%, rgba(255,255,255,.28), transparent 58%),
+      radial-gradient(ellipse 120% 70% at 50% 0%, rgba(255,255,255,.30), transparent 60%),
+      radial-gradient(ellipse 120% 70% at 50% 100%, rgba(255,255,255,.20), transparent 60%),
+      linear-gradient(112deg, rgba(255,255,255,.16), transparent 34%, rgba(160,195,255,.08) 72%, rgba(255,255,255,.12)) !important;
+    border: 1px solid rgba(255,255,255,.42) !important;
+    box-shadow: inset 0 0 14px rgba(255,255,255,.18), inset 0 0 3px rgba(255,255,255,.55) !important;
+    mix-blend-mode: screen !important; opacity: .98 !important; filter: none !important;
+  }
+}
 </style>
 </body>
 </html>

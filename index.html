@@ -1330,6 +1330,40 @@ body.quality-switching .small-btn,body.quality-switching .track-menu,body.qualit
 body>.track-menu{position:fixed!important;z-index:2147483000!important;right:auto!important;left:auto;top:auto;width:min(220px,calc(100vw - 28px))!important;max-height:min(60vh,360px);overflow:auto;overscroll-behavior:contain}
 body>.track-menu.open{display:block!important}
 </style>
+
+<style id="fiffy-beta-2-20-ipad-extreme-contrast-fix">
+/* iPadOS/WebKit fallback: keep decorative content behind cards from bleeding through. */
+@supports (-webkit-touch-callout: none) {
+ @media (hover: none) and (pointer: coarse) {
+  body.quality-extreme .glass,
+  body.quality-extreme .nav,
+  body.quality-extreme .quick-card,
+  body.quality-extreme .track,
+  body.quality-extreme .chip,
+  body.quality-extreme .icon-btn,
+  body.quality-extreme .small-btn,
+  body.quality-extreme .track-menu,
+  body.quality-extreme .player {
+   background:linear-gradient(145deg,rgba(226,239,255,.30),rgba(171,199,232,.235) 52%,rgba(225,238,255,.285))!important;
+   background-color:rgba(205,224,248,.25)!important;
+   -webkit-backdrop-filter:blur(15px) saturate(1.48) contrast(1.08)!important;
+   backdrop-filter:blur(15px) saturate(1.48) contrast(1.08)!important;
+   border-color:rgba(255,255,255,.52)!important;
+   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.68),inset 0 -1px 0 rgba(255,255,255,.25),0 9px 26px rgba(0,12,35,.20)!important;
+  }
+  body.quality-extreme .glass::before,body.quality-extreme .nav::before,
+  body.quality-extreme .quick-card::before,body.quality-extreme .track::before,
+  body.quality-extreme .chip::before,body.quality-extreme .icon-btn::before,
+  body.quality-extreme .small-btn::before,body.quality-extreme .track-menu::before,
+  body.quality-extreme .player::before {
+   mix-blend-mode:normal!important;opacity:.58!important;
+   background:linear-gradient(125deg,rgba(255,255,255,.25),transparent 36%,rgba(255,255,255,.08) 72%,rgba(255,255,255,.20))!important;
+   animation:none!important;transform:none!important;
+  }
+ }
+}
+</style>
+
 </head>
 <body>
 <!-- FIFFY Extreme optical lens filter: subtle displacement through the glass material. -->

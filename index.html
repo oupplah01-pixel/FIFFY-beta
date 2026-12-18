@@ -1458,6 +1458,73 @@ body.quality-extreme .liquid-release-dragged{
 @media(prefers-reduced-motion:reduce){.fullscreen-player,.fullscreen-player:before,.fullscreen-main,.fullscreen-controls,.fullscreen-top,.fullscreen-artwork,.fullscreen-lyrics-column{transition:none!important;transform:none!important;clip-path:none!important}}
 @media(max-width:700px){.fullscreen-player{padding:14px}.fullscreen-main{grid-template-columns:1fr;gap:20px;padding:18px 0;align-content:start}.fullscreen-art-column{gap:12px}.fullscreen-artwork{width:min(54vw,260px);border-radius:20px}.fullscreen-track-meta strong{font-size:17px}.fullscreen-track-meta span{font-size:12px;margin-top:5px}.fullscreen-lyrics-column{height:auto;min-height:170px;max-height:28vh}.fullscreen-lyrics{gap:10px;padding:10px 5px}.fullscreen-lyric{font-size:15px}.fullscreen-lyric.current{font-size:19px}.fullscreen-controls{padding-bottom:env(safe-area-inset-bottom,0px)}.fullscreen-control-row{gap:20px;padding-top:10px}.fullscreen-control-row button{font-size:17px}.fullscreen-control-row .fullscreen-main-play{width:48px;height:48px}}
 @media(max-height:650px) and (min-width:701px){.fullscreen-main{padding:12px 0;gap:28px}.fullscreen-artwork{width:min(34vw,340px)}.fullscreen-lyrics-column{height:55vh}.fullscreen-lyric{font-size:18px}}
+
+/* Apple Music-inspired lyric focus and per-word karaoke progression. */
+.fullscreen-lyrics{position:relative;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:auto;scrollbar-width:none;mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 82%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 82%,transparent 100%)}
+.fullscreen-lyrics::-webkit-scrollbar{display:none}
+.fullscreen-lyric{min-height:1.45em;opacity:.12;filter:blur(1.5px);transform:scale(.97);transform-origin:left center;transition:opacity .42s ease,filter .42s ease,transform .55s cubic-bezier(.2,.75,.2,1),color .25s}
+.fullscreen-lyric.far{opacity:.12;filter:blur(1.6px)}
+.fullscreen-lyric.distant{opacity:.28;filter:blur(1px)}
+.fullscreen-lyric.near{opacity:.58;filter:blur(.35px)}
+.fullscreen-lyric.current{opacity:1;filter:none;transform:translateX(5px) scale(1);color:#fff}
+.lyric-word{color:rgba(232,229,247,.3);transition:color .12s linear,text-shadow .12s linear}
+.lyric-word.word-done{color:#fff;text-shadow:0 0 13px rgba(190,166,255,.16)}
+.lyric-word.word-active{background:linear-gradient(90deg,#fff var(--word-progress),rgba(232,229,247,.3) var(--word-progress));background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none}
+@media(prefers-reduced-motion:reduce){.fullscreen-lyric,.lyric-word{transition:none!important}}
+</style>
+
+<style id="fiffy-fullscreen-lyrics-centering-fix">
+/* Center the lyric viewport itself and keep the active line truly centered. */
+@media (min-width:701px){
+  .fullscreen-main{align-items:center!important;min-height:0!important;height:100%;width:100%}
+  .fullscreen-lyrics-column{
+    align-self:center!important;
+    height:min(78vh,820px)!important;
+    min-height:420px!important;
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    overflow:hidden!important;
+    width:100%;
+    max-width:760px;
+  }
+  .fullscreen-lyrics-heading{display:none!important}
+  .fullscreen-lyrics{
+    display:flex!important;
+    flex:1 1 auto!important;
+    min-height:0!important;
+    height:100%!important;
+    width:100%;
+    justify-content:flex-start!important;
+    align-items:stretch!important;
+    text-align:left!important;
+    overflow-y:auto!important;
+    padding:34vh 0!important;
+    box-sizing:border-box!important;
+    gap:clamp(18px,2.2vh,30px)!important;
+    scroll-padding-block:45%!important;
+    mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 85%,transparent 100%)!important;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 15%,#000 85%,transparent 100%)!important;
+  }
+  .fullscreen-lyric{
+    flex:0 0 auto;
+    width:100%;
+    text-align:left!important;
+    opacity:.34!important;
+    filter:blur(.8px)!important;
+    color:rgba(255,255,255,.62)!important;
+    transform:none!important;
+    transition:opacity .45s ease,filter .45s ease,color .45s ease,transform .6s cubic-bezier(.2,.7,.2,1)!important;
+  }
+  .fullscreen-lyric.near{opacity:.52!important;filter:blur(.45px)!important}
+  .fullscreen-lyric.distant{opacity:.25!important;filter:blur(1.25px)!important}
+  .fullscreen-lyric.far{opacity:.12!important;filter:blur(2px)!important}
+  .fullscreen-lyric.current{
+    opacity:1!important;filter:none!important;color:#fff!important;
+    font-size:clamp(29px,3.7vw,53px)!important;line-height:1.32!important;
+    transform:translateX(0)!important;text-shadow:0 2px 24px rgba(0,0,0,.12)!important;
+  }
+}
 </style>
 </head>
 <body>
@@ -1514,10 +1581,10 @@ body.quality-extreme .liquid-release-dragged{
 <div class="fullscreen-player" id="fullscreenPlayer" aria-hidden="true" hidden>
   <div class="fullscreen-top"><div class="fullscreen-brand">FIFFY <span>NOW PLAYING</span></div><button type="button" id="closeFullscreenPlayer" class="fullscreen-close" aria-label="Tutup fullscreen">×</button></div>
   <div class="fullscreen-main">
-    <section class="fullscreen-art-column"><div class="fullscreen-artwork" id="fullscreenArtwork"><div class="fullscreen-art-fallback">♫</div></div><div class="fullscreen-track-meta"><strong id="fullscreenTitle">Belum ada lagu diputar</strong><span id="fullscreenArtist">Pilih lagu dari koleksimu</span></div></section>
+    <section class="fullscreen-art-column"><div class="fullscreen-artwork" id="fullscreenArtwork"><div class="fullscreen-art-fallback" aria-hidden="true"><svg viewBox="0 0 96 96" focusable="false"><path d="M58 17v49.5a14.5 14.5 0 1 1-7-12.4V29l34-8v37.5a14.5 14.5 0 1 1-7-12.4V17.5z" fill="currentColor"/></svg></div></div><div class="fullscreen-track-meta"><strong id="fullscreenTitle">Belum ada lagu diputar</strong><span id="fullscreenArtist">Pilih lagu dari koleksimu</span></div>
+    <footer class="fullscreen-controls"><div class="fullscreen-timeline"><span id="fullscreenCurrentTime">0:00</span><input type="range" id="fullscreenProgress" min="0" max="1000" value="0"><span id="fullscreenDuration">0:00</span></div><div class="fullscreen-control-row"><button type="button" id="fullscreenShuffle" title="Acak">⇄</button><button type="button" id="fullscreenPrev" title="Sebelumnya">Ⅱ◀</button><button type="button" id="fullscreenPlay" class="fullscreen-main-play" title="Putar">▶</button><button type="button" id="fullscreenNext" title="Berikutnya">▶Ⅱ</button><button type="button" id="fullscreenRepeat" title="Ulangi">↻</button></div><div class="fullscreen-volume"><span>◖</span><input type="range" id="fullscreenVolume" min="0" max="1" step=".01" value=".8"><span>◗</span></div></footer></section>
     <section class="fullscreen-lyrics-column"><div class="fullscreen-lyrics-heading"><span>LYRICS</span><small id="fullscreenLyricsState">MENUNGGU LAGU</small></div><div class="fullscreen-lyrics" id="fullscreenLyrics"><p class="fullscreen-lyric-muted">Lirik akan muncul di sini saat lagu diputar.</p></div></section>
   </div>
-  <footer class="fullscreen-controls"><div class="fullscreen-timeline"><span id="fullscreenCurrentTime">0:00</span><input type="range" id="fullscreenProgress" min="0" max="1000" value="0"><span id="fullscreenDuration">0:00</span></div><div class="fullscreen-control-row"><button type="button" id="fullscreenShuffle" title="Acak">⇄</button><button type="button" id="fullscreenPrev" title="Sebelumnya">Ⅱ◀</button><button type="button" id="fullscreenPlay" class="fullscreen-main-play" title="Putar">▶</button><button type="button" id="fullscreenNext" title="Berikutnya">▶Ⅱ</button><button type="button" id="fullscreenRepeat" title="Ulangi">↻</button></div></footer>
 </div>
 <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" multiple><input type="file" id="videoInput" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden><input type="file" id="restoreInput" accept=".json,application/json"><audio id="audio" preload="auto" playsinline webkit-playsinline></audio><div class="toast" id="toast"></div>
 
@@ -1830,13 +1897,17 @@ window.addEventListener("focus",syncHeroEqualizer);
 const playerBar=$("playerBar"),lyricsLines=$("lyricsLines");
 let parsedLyrics=[];
 function parseLRC(raw){
-  const text=String(raw||"");const out=[];let hasTime=false;
+  const text=String(raw||"");const out=[];
   text.split(/\r?\n/).forEach(line=>{
     const tags=[...line.matchAll(/\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g)];
     const lyric=line.replace(/\[\d{1,2}:\d{2}(?:\.\d{1,3})?\]/g,"").trim();
     if(!lyric)return;
-    if(tags.length){hasTime=true;tags.forEach(m=>out.push({time:Number(m[1])*60+Number(m[2])+Number((m[3]||"0").padEnd(2,"0").slice(0,2))/100,text:lyric}))}
-    else out.push({time:0,text:lyric});
+    if(tags.length){
+      tags.forEach(m=>{
+        const fraction=m[3]?Number("0."+m[3]):0;
+        out.push({time:Number(m[1])*60+Number(m[2])+fraction,text:lyric});
+      });
+    }else out.push({time:0,text:lyric});
   });
   return out.sort((a,b)=>a.time-b.time);
 }
@@ -1970,15 +2041,58 @@ function savePlayerPosition(){const r=playerBar.getBoundingClientRect();try{loca
 /* Double-tap is handled by the pointer gesture below; avoid a second native dblclick toggle. */
 function renderFullscreenLyrics(){
   const track=tracks.find(t=>t.id===currentId),box=$("fullscreenLyrics"),state=$("fullscreenLyricsState");
-  if(!track){state.textContent="MENUNGGU LAGU";box.innerHTML='<p class="fullscreen-lyric-muted">Pilih lagu untuk mulai mendengarkan.</p>';return}
+  if(!track){state.textContent="MENUNGGU LAGU";box.innerHTML='<p class="fullscreen-lyric-muted">Pilih lagu untuk mulai mendengarkan.</p>';box.dataset.trackId="";box.dataset.active="";return}
   const lines=parseLRC(track.lyrics||"");
   state.textContent=track.lyricsType==="synced"?"SYNCED LYRICS":track.lyricsStatus==="searching"?"MENCARI LIRIK":"LYRICS";
-  if(!lines.length){box.innerHTML='<p class="fullscreen-lyric-muted">'+escapeHTML(track.lyricsStatus==="searching"?"Sedang mencari lirik lagu…":"Lirik belum tersedia untuk lagu ini.")+'</p>';return}
-  let active=-1;for(let i=0;i<lines.length;i++){if(lines[i].time<=audio.currentTime)active=i;else break}
+  if(!lines.length){box.innerHTML='<p class="fullscreen-lyric-muted">'+escapeHTML(track.lyricsStatus==="searching"?"Sedang mencari lirik lagu…":"Lirik belum tersedia untuk lagu ini.")+'</p>';box.dataset.trackId=String(track.id);box.dataset.active="";return}
+  let active=-1;
+  for(let i=0;i<lines.length;i++){if(lines[i].time<=audio.currentTime)active=i;else break}
   if(track.lyricsType!=="synced"&&lines.every(x=>x.time===0))active=0;
-  const from=Math.max(0,active-3),to=Math.min(lines.length,Math.max(active+5,7));
-  box.innerHTML=lines.slice(from,to).map((line,i)=>{const n=from+i,dist=Math.abs(n-active);return `<p class="fullscreen-lyric ${n===active?"current":dist>1?"distant":""}">${escapeHTML(line.text)}</p>`}).join("");
-  const current=box.querySelector(".current");if(current&&box.dataset.active!==String(active)){current.scrollIntoView({block:"center",behavior:"smooth"});box.dataset.active=String(active)}
+  const trackChanged=box.dataset.trackId!==String(track.id);
+  if(trackChanged){
+    box.innerHTML=lines.map((line,i)=>{
+      const parts=String(line.text).split(/(\s+)/);
+      const words=parts.map(part=>/^\s+$/.test(part)?escapeHTML(part):`<span class="lyric-word">${escapeHTML(part)}</span>`).join("");
+      return `<p class="fullscreen-lyric" data-line-index="${i}">${words}</p>`;
+    }).join("");
+    box.dataset.trackId=String(track.id);box.dataset.active="";
+  }
+  if(active<0)active=0;
+  const previous=Number(box.dataset.active);
+  if(box.dataset.active!==String(active)){
+    box.querySelectorAll(".fullscreen-lyric").forEach(el=>{
+      const n=Number(el.dataset.lineIndex),dist=Math.abs(n-active);
+      el.classList.toggle("current",n===active);
+      el.classList.toggle("near",dist===1);
+      el.classList.toggle("distant",dist===2);
+      el.classList.toggle("far",dist>2);
+    });
+    const current=box.querySelector(`[data-line-index="${active}"]`);
+    if(current){
+      const boxRect=box.getBoundingClientRect(),lineRect=current.getBoundingClientRect();
+      const target=box.scrollTop+(lineRect.top-boxRect.top)-(box.clientHeight-current.offsetHeight)/2;
+      if(previous>=0&&Math.abs(active-previous)===1)box.scrollTo({top:Math.max(0,target),behavior:"smooth"});
+      else box.scrollTop=Math.max(0,target);
+    }
+    box.dataset.active=String(active);
+  }
+  // Standard LRC timestamps are line-level. Estimate word progression evenly
+  // across the current line's available time; enhanced LRC word stamps remain preferable.
+  const currentLine=lines[active],nextLine=lines[active+1];
+  const lineStart=currentLine?.time||0;
+  const lineEnd=nextLine&&nextLine.time>lineStart?nextLine.time:lineStart+Math.max(1.8,(String(currentLine?.text||"").split(/\s+/).length)*.28);
+  const fraction=Math.max(0,Math.min(.999,(audio.currentTime-lineStart)/Math.max(.15,lineEnd-lineStart)));
+  const currentEl=box.querySelector(`[data-line-index="${active}"]`);
+  if(currentEl){
+    const words=[...currentEl.querySelectorAll(".lyric-word")],progress=fraction*words.length;
+    words.forEach((word,i)=>{
+      const amount=Math.max(0,Math.min(1,progress-i));
+      word.classList.toggle("word-done",amount>=1);
+      word.classList.toggle("word-active",amount>0&&amount<1);
+      if(amount>0&&amount<1)word.style.setProperty("--word-progress",(amount*100)+"%");
+      else word.style.removeProperty("--word-progress");
+    });
+  }
 }
 function syncFullscreenTrack(){
   const track=tracks.find(t=>t.id===currentId);if(!track)return;
@@ -2008,7 +2122,7 @@ $("fullscreenPlay").addEventListener("click",togglePlay);
 $("fullscreenPrev").addEventListener("click",previousTrack);$("fullscreenNext").addEventListener("click",nextTrack);
 $("fullscreenShuffle").addEventListener("click",()=>{$("shuffleBtn").click();syncFullscreenControls()});
 $("fullscreenRepeat").addEventListener("click",()=>{$("repeatBtn").click();syncFullscreenControls()});
-$("fullscreenProgress").addEventListener("input",e=>{if(audio.duration)audio.currentTime=Number(e.target.value)/1000*audio.duration});
+$("fullscreenProgress").addEventListener("input",e=>{if(audio.duration)audio.currentTime=Number(e.target.value)/1000*audio.duration});$("fullscreenVolume").addEventListener("input",e=>{audio.volume=Number(e.target.value);$("volume").value=audio.volume});audio.addEventListener("volumechange",()=>{$("fullscreenVolume").value=audio.volume});
 audio.addEventListener("timeupdate",()=>{if(!$("fullscreenPlayer").hidden){renderFullscreenLyrics();syncFullscreenTimeline()}});
 audio.addEventListener("play",()=>{syncFullscreenControls();if(!$("fullscreenPlayer").hidden){syncFullscreenTrack();renderFullscreenLyrics()}});audio.addEventListener("pause",syncFullscreenControls);
 $("fullscreenPlayer").addEventListener("click",e=>{if(e.target===$("fullscreenPlayer"))closeFullscreenPlayer()});
@@ -3206,6 +3320,46 @@ body.quality-extreme .glass>* ,body.quality-extreme .player>*{position:relative;
   }
 }
 </style>
+
+<style id="fiffy-apple-music-reference-layout">
+/* Landscape fullscreen composition matched to the supplied Apple Music reference. */
+@media (min-width:701px){
+  .fullscreen-player{display:flex;flex-direction:column;padding:clamp(24px,4vw,58px) clamp(34px,4.2vw,72px);background:radial-gradient(ellipse at 18% 88%,rgba(96,65,37,.25),transparent 44%),rgba(38,39,42,.94)}
+  .fullscreen-top{display:none}
+  .fullscreen-main{width:100%;max-width:1440px;display:grid;grid-template-columns:minmax(390px,.88fr) minmax(0,1.12fr);gap:clamp(42px,4.5vw,82px);align-items:center;flex:1;margin:auto;padding:0;min-height:0}
+  .fullscreen-art-column{height:100%;min-height:0;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:clamp(22px,3vw,42px);padding-left:clamp(8px,2vw,24px)}
+  .fullscreen-artwork{width:min(100%,min(29vw,430px));margin:0;border-radius:13px;box-shadow:0 22px 60px rgba(0,0,0,.28)}
+  .fullscreen-track-meta{text-align:left;max-width:min(100%,570px);padding:0}
+  .fullscreen-track-meta strong{font-size:clamp(17px,1.6vw,24px);font-weight:700}
+  .fullscreen-track-meta span{font-size:clamp(14px,1.4vw,19px);margin-top:3px}
+  .fullscreen-controls{width:min(100%,570px);margin:0;flex:none}
+  .fullscreen-timeline{gap:10px;font-size:12px}
+  .fullscreen-timeline input{flex:1;min-width:0}
+  .fullscreen-control-row{justify-content:space-between;gap:clamp(10px,2.5vw,34px);padding:14px 5px 0}
+  .fullscreen-control-row button{font-size:clamp(19px,2vw,27px);min-width:36px}
+  .fullscreen-control-row .fullscreen-main-play{width:58px;height:58px;background:none;color:#fff;box-shadow:none;font-size:43px}
+  .fullscreen-volume{display:flex;align-items:center;gap:12px;margin-top:24px;color:rgba(255,255,255,.7);font-size:14px}
+  .fullscreen-volume input{width:100%;height:4px;accent-color:#eee}
+  .fullscreen-lyrics-column{height:min(78vh,820px);min-height:0;border:0;justify-content:center}
+  .fullscreen-lyrics-heading{display:none}
+  .fullscreen-lyrics{gap:clamp(18px,2.2vh,30px);padding:8vh 0;justify-content:center;mask-image:linear-gradient(to bottom,transparent 0%,#000 16%,#000 84%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 16%,#000 84%,transparent 100%)}
+  .fullscreen-lyric{font-size:clamp(23px,3vw,43px);line-height:1.38;font-weight:750;letter-spacing:-.025em;color:rgba(255,255,255,.52);transition:color .42s ease,opacity .42s ease,filter .48s ease,transform .62s cubic-bezier(.2,.7,.2,1),font-size .42s ease}
+  .fullscreen-lyric.current{font-size:clamp(29px,3.7vw,53px);line-height:1.32;color:#fff;opacity:1;filter:blur(0);text-shadow:none;transform:translateY(0)}
+  .fullscreen-lyric.near{opacity:.55;filter:blur(.45px);transform:translateY(0)}
+  .fullscreen-lyric.distant{opacity:.28;filter:blur(1.35px)}
+  .fullscreen-lyric.far{opacity:.12;filter:blur(2.4px)}
+}
+.fullscreen-volume{display:flex;align-items:center;gap:10px;margin-top:16px;color:rgba(255,255,255,.68)}
+.fullscreen-volume input{flex:1;min-width:0;accent-color:#eee}
+@media(max-width:700px){
+  .fullscreen-player{overflow-y:auto!important}
+  .fullscreen-main{overflow:visible;grid-template-columns:1fr}
+  .fullscreen-art-column{align-items:center}
+  .fullscreen-track-meta{text-align:center}
+  .fullscreen-controls{width:100%}
+  .fullscreen-lyrics-column{height:28vh;min-height:170px}
+}
+</style>
 </body>
 </html>
 
@@ -3403,5 +3557,36 @@ body.quality-extreme.beat-glass-on[data-beat-intensity="medium"] .fiffy-beat-hit
 /* HIGH intentionally retains the stronger response from the prior build. */
 body.quality-extreme.beat-glass-on[data-beat-intensity="high"] .fiffy-beat-hit {
   animation:fiffyLiquidBeatHit .42s cubic-bezier(.18,.78,.22,1)!important;
+}
+
+
+/* Beta 1.5.0 follow-up: keep fullscreen fixed; only the lyric list may scroll. */
+.fullscreen-player{overflow:hidden!important;overscroll-behavior:none;touch-action:pan-y}
+.fullscreen-main{min-height:0;min-width:0;overflow:hidden}
+.fullscreen-art-column,.fullscreen-lyrics-column{min-height:0}
+.fullscreen-lyrics{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-behavior:auto;touch-action:pan-y}
+.fullscreen-art-fallback{display:grid;place-items:center;width:100%;height:100%;font-size:0}
+.fullscreen-art-fallback svg{width:clamp(76px,13vw,142px);height:auto;opacity:.78;filter:drop-shadow(0 8px 24px rgba(0,0,0,.22))}
+.fullscreen-track-meta{flex:0 0 auto;min-width:0;padding:0 8px}
+.fullscreen-controls{position:relative;z-index:2;padding-bottom:max(4px,env(safe-area-inset-bottom,0px))}
+.fullscreen-timeline{min-width:0}
+.fullscreen-timeline input{min-width:0;flex:1}
+@media(max-height:760px) and (min-width:701px){
+  .fullscreen-player{padding-top:12px;padding-bottom:12px}
+  .fullscreen-main{padding:8px 0;gap:clamp(20px,4vw,52px)}
+  .fullscreen-art-column{gap:10px}
+  .fullscreen-artwork{width:min(31vw,340px);border-radius:22px}
+  .fullscreen-track-meta strong{font-size:clamp(17px,2vw,22px)}
+  .fullscreen-track-meta span{margin-top:4px;font-size:12px}
+  .fullscreen-lyrics-column{height:min(54vh,420px);min-height:220px}
+  .fullscreen-lyrics{gap:10px;padding:10px 8px}
+  .fullscreen-lyric{font-size:clamp(16px,1.7vw,21px)}
+  .fullscreen-lyric.current{font-size:clamp(19px,2vw,25px)}
+  .fullscreen-control-row{padding-top:8px}
+}
+@media(max-width:700px){
+  .fullscreen-player{overflow:hidden!important}
+  .fullscreen-main{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+  .fullscreen-lyrics-column{min-height:150px}
 }
 </style>
